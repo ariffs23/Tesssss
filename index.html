@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b32">
+<title>Simulasi CAT PLD 2027</title>
+<style>
+:root{--green:#123b32;--green2:#1c6653;--gold:#e7b85c;--bg:#f3f6f4;--ink:#182522;--muted:#687772;--line:#dce5e0;--white:#fff;--red:#b53d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102f29,#1c6653);color:white;padding:22px 16px}
+.wrap{max-width:1100px;margin:auto}header .eyebrow{font-size:12px;letter-spacing:1.5px;color:#c7e1d7;font-weight:700}h1{font-size:clamp(23px,4vw,34px);margin:5px 0}header p{margin:4px 0 0;color:#d7e7e1}
+main{max-width:1100px;margin:18px auto;padding:0 14px 40px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 18px #183b3010;margin-bottom:14px}
+.topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f5f8f6;border-radius:12px;padding:11px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:20px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--green);color:#fff}.btn.secondary{background:#e8efeb;color:var(--green)}.btn.gold{background:var(--gold);color:#2c2413}.btn:disabled{opacity:.5;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.qtitle{font-size:19px;font-weight:800}.pill{background:#eaf3ee;color:var(--green);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+#pdfCanvas{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;display:block;min-height:180px}
+.sourceNote{font-size:12px;color:var(--muted);margin:8px 0 14px}
+.answers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.answer{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 5px;font-weight:800;cursor:pointer}.answer.selected{background:#e1f1e9;border:2px solid var(--green2);color:var(--green)}
+.navgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}.num{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 2px;cursor:pointer;font-weight:700}.num.done{background:#dcefe5;border-color:#9dc8b2}.num.current{outline:2px solid var(--gold)}.num.flag{box-shadow:inset 0 -3px #e7b85c}
+.sideTitle{font-weight:800;margin-bottom:8px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;background:#dcefe5}.dot.cur{background:#e7b85c}.timer{font-variant-numeric:tabular-nums;color:#a33;font-size:22px;font-weight:900}
+.notice{background:#fff7e7;border:1px solid #f0d9a9;color:#5d471d;padding:11px 13px;border-radius:10px;font-size:13px}
+input[type=file],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white}textarea{min-height:75px}
+.result{display:none}.score{font-size:38px;font-weight:900;color:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.topstats{grid-template-columns:repeat(3,1fr)}.navgrid{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:420px){.navgrid{grid-template-columns:repeat(5,1fr)}.stat strong{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">LATIHAN UJIAN BERBASIS KOMPUTER</div><h1>Simulasi CAT PLD 2027</h1><p>Latihan dari dokumen CAT.pdf • Soal dan opsi asli dari 100 halaman sumber</p></div></header>
+<main>
+<section class="panel" id="setup">
+ <div class="notice"><b>Penting:</b> Dokumen PDF berisi tangkapan layar soal. Tanda pilihan biru pada gambar merupakan pilihan yang tercatat di tangkapan layar, bukan kunci jawaban resmi. Aplikasi ini tidak menganggapnya sebagai jawaban benar.</div>
+ <div style="height:12px"></div>
+ <div class="topstats">
+  <div class="stat"><small>Jumlah halaman soal</small><strong>100</strong></div>
+  <div class="stat"><small>Waktu simulasi</small><strong>90 menit</strong></div>
+  <div class="stat"><small>Pilihan jawaban</small><strong>Sesuai PDF</strong></div>
+ </div>
+ <div style="height:14px"></div>
+ <label for="pdfFile"><b>File PDF sumber (CAT.pdf)</b></label>
+ <input id="pdfFile" type="file" accept="application/pdf">
+ <p class="sourceNote">Jika file CAT.pdf berada satu folder dengan index.html di GitHub, aplikasi akan memuatnya otomatis. Jika tidak, pilih file PDF dari perangkat.</p>
+ <div class="actions"><button class="btn" id="startBtn">Mulai Simulasi</button><button class="btn secondary" id="resumeBtn" style="display:none">Lanjutkan</button><button class="btn secondary" id="resetBtn">Reset Jawaban</button></div>
+</section>
+<section id="exam" style="display:none">
+ <div class="panel topstats">
+  <div class="stat"><small>Sisa waktu</small><div class="timer" id="timer">90:00</div></div>
+  <div class="stat"><small>Sudah dijawab</small><strong id="answered">0 / 100</strong></div>
+  <div class="stat"><small>Belum dijawab</small><strong id="remaining">100</strong></div>
+ </div>
+ <div class="layout">
+  <div class="panel">
+   <div class="qhead"><div class="qtitle" id="qtitle">Halaman 1</div><span class="pill">Sumber: CAT.pdf</span></div>
+   <p class="sourceNote">Soal dan seluruh teks pilihan jawaban ditampilkan langsung dari halaman asli CAT.pdf. Cocokkan huruf A–E pada gambar dengan tombol pilihan di bawah.</p>
+   <canvas id="pdfCanvas"></canvas>
+   <div class="sourceNote" id="pdfStatus">Memuat halaman PDF…</div>
+   <div class="answers" id="answers"></div>
+   <div style="height:14px"></div>
+   <div class="actions">
+    <button class="btn secondary" id="prevBtn">← Sebelumnya</button>
+    <button class="btn secondary" id="flagBtn">Tandai ragu</button>
+    <button class="btn" id="nextBtn">Berikutnya →</button>
+   </div>
+  </div>
+  <aside class="panel">
+   <div class="sideTitle">Navigasi soal</div>
+   <div class="legend"><span><i class="dot"></i> Dijawab</span><span><i class="dot cur"></i> Aktif</span></div>
+   <div class="navgrid" id="navgrid"></div>
+   <div style="height:16px"></div>
+   <button class="btn gold" style="width:100%" id="submitBtn">Selesaikan Ujian</button>
+   <p class="sourceNote">Periksa kembali nomor yang belum dijawab sebelum mengakhiri ujian.</p>
+  </aside>
+ </div>
+</section>
+<section class="panel result" id="result">
+ <h2>Hasil Simulasi</h2><div class="score" id="scoreText">—</div>
+ <p id="resultText"></p>
+ <div class="topstats">
+  <div class="stat"><small>Dijawab</small><strong id="rAnswered">0</strong></div>
+  <div class="stat"><small>Kosong</small><strong id="rBlank">0</strong></div>
+  <div class="stat"><small>Waktu terpakai</small><strong id="rTime">—</strong></div>
+ </div>
+ <div style="height:14px"></div>
+ <label><b>Kunci jawaban (opsional)</b></label>
+ <p class="sourceNote">Masukkan 100 huruf A–E berurutan tanpa spasi, hanya jika Anda memiliki kunci jawaban yang dapat dipercaya. Jangan gunakan pilihan biru di tangkapan layar sebagai kunci resmi.</p>
+ <textarea id="keyInput" placeholder="Contoh format: ABCDE... (100 huruf)"></textarea>
+ <div class="actions" style="margin-top:9px"><button class="btn" id="gradeBtn">Hitung nilai dengan kunci</button><button class="btn secondary" id="reviewBtn">Lihat jawaban saya</button><button class="btn secondary" id="againBtn">Ulangi simulasi</button></div>
+ <div id="graded" style="margin-top:12px;font-weight:800"></div>
+</section>
+<footer>Simulasi belajar mandiri. Bukan aplikasi resmi seleksi PLD dan bukan jaminan soal yang akan keluar.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const TOTAL=100, LETTERS=["A","B","C","D","E"];
+let pdfDoc=null, current=0, answers=Array(TOTAL).fill(""), flags=Array(TOTAL).fill(false), seconds=5400, timerId=null, startedAt=0, ended=false;
+const $=id=>document.getElementById(id);
+function updateCounts(){let n=answers.filter(Boolean).length;$("answered").textContent=`${n} / ${TOTAL}`;$("remaining").textContent=TOTAL-n}
+function drawNav(){const g=$("navgrid");g.innerHTML="";for(let i=0;i<TOTAL;i++){let b=document.createElement("button");b.className="num"+(answers[i]?" done":"")+(i===current?" current":"")+(flags[i]?" flag":"");b.textContent=i+1;b.onclick=()=>showQuestion(i);g.appendChild(b)}}
+function drawAnswers(){let a=$("answers");a.innerHTML="";LETTERS.forEach(l=>{let b=document.createElement("button");b.className="answer"+(answers[current]===l?" selected":"");b.textContent='Pilih '+l;b.setAttribute('aria-label','Pilih jawaban '+l);b.title='Memilih opsi '+l+' pada PDF';b.onclick=()=>{answers[current]=l;drawAnswers();drawNav();updateCounts();saveState()};a.appendChild(b)})}
+async function renderPage(){if(!pdfDoc){$("pdfStatus").textContent="PDF belum dimuat. Pilih file CAT.pdf terlebih dahulu.";return}try{let page=await pdfDoc.getPage(current+1);let canvas=$("pdfCanvas"),ctx=canvas.getContext("2d");let viewport=page.getViewport({scale:1.5});let maxW=Math.max(280,Math.min(900,canvas.parentElement.clientWidth-38));let scale=Math.min(1.5,maxW/viewport.width);viewport=page.getViewport({scale});canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:ctx,viewport}).promise;$("pdfStatus").textContent=`Halaman sumber ${current+1} dari ${pdfDoc.numPages}.`; }catch(e){$("pdfStatus").textContent="Halaman tidak dapat ditampilkan: "+e.message}}
+function showQuestion(i){current=Math.max(0,Math.min(TOTAL-1,i));$("qtitle").textContent="Soal "+(current+1);drawAnswers();drawNav();renderPage();$("prevBtn").disabled=current===0;$("nextBtn").disabled=current===TOTAL-1}
+async function loadPdf(file){try{let data=file?await file.arrayBuffer():null;if(data)pdfDoc=await pdfjsLib.getDocument({data}).promise;else pdfDoc=await pdfjsLib.getDocument("CAT.pdf").promise;if(pdfDoc.numPages<TOTAL){alert(`PDF hanya memiliki ${pdfDoc.numPages} halaman. Aplikasi dirancang untuk 100 halaman.`);return false}return true}catch(e){$("pdfStatus").textContent="Gagal memuat CAT.pdf. Pastikan file ada satu folder dengan index.html atau pilih file PDF.";alert("PDF belum berhasil dimuat. Pilih file CAT.pdf dari perangkat.");return false}}
+function saveState(){try{localStorage.setItem("catpld_state",JSON.stringify({answers,flags,current,seconds}))}catch(e){}}
+function restore(){try{let s=JSON.parse(localStorage.getItem("catpld_state")||"null");if(s&&s.answers?.length===TOTAL){answers=s.answers;flags=s.flags||flags;current=s.current||0;seconds=s.seconds||5400;$("resumeBtn").style.display="inline-block"}}catch(e){}}
+function clock(){let m=Math.floor(seconds/60),s=seconds%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");if(seconds<=300)$("timer").style.color="#b53d3d"}
+function startClock(){if(timerId)clearInterval(timerId);startedAt=Date.now();clock();timerId=setInterval(()=>{seconds--;clock();saveState();if(seconds<=0){clearInterval(timerId);finish(true)}},1000)}
+async function start(resume=false){if(!pdfDoc){let ok=await loadPdf($("pdfFile").files[0]);if(!ok)return}if(pdfDoc.numPages<TOTAL)return;$("setup").style.display="none";$("exam").style.display="block";$("result").style.display="none";ended=false;showQuestion(current);startClock()}
+function finish(auto=false){if(ended)return;ended=true;if(timerId)clearInterval(timerId);$("exam").style.display="none";$("result").style.display="block";let n=answers.filter(Boolean).length;$("rAnswered").textContent=n;$("rBlank").textContent=TOTAL-n;let used=5400-seconds;$("rTime").textContent=`${Math.floor(used/60)} menit ${used%60} detik`;$("scoreText").textContent="Jawaban tersimpan";$("resultText").textContent=auto?"Waktu habis. Simulasi otomatis diakhiri.":"Simulasi telah selesai. Skor belum dihitung karena PDF tidak menyediakan kunci jawaban resmi.";saveState();window.scrollTo(0,0)}
+$("startBtn").onclick=()=>start(false);$("resumeBtn").onclick=()=>start(true);$("resetBtn").onclick=()=>{if(confirm("Hapus seluruh jawaban dan mulai dari awal?")){answers=Array(TOTAL).fill("");flags=Array(TOTAL).fill(false);current=0;seconds=5400;localStorage.removeItem("catpld_state");restore();}};
+$("prevBtn").onclick=()=>showQuestion(current-1);$("nextBtn").onclick=()=>showQuestion(current+1);$("flagBtn").onclick=()=>{flags[current]=!flags[current];$("flagBtn").textContent=flags[current]?"Hapus tanda ragu":"Tandai ragu";drawNav();saveState()};$("submitBtn").onclick=()=>{let blank=TOTAL-answers.filter(Boolean).length;if(confirm(`Anda sudah menjawab ${TOTAL-blank} dari ${TOTAL} soal. Akhiri simulasi?`))finish(false)};
+$("gradeBtn").onclick=()=>{let key=$("keyInput").value.toUpperCase().replace(/[^A-E]/g,"");if(key.length!==TOTAL){$("graded").textContent=`Kunci harus berisi tepat ${TOTAL} huruf A–E. Saat ini: ${key.length}.`;return}let right=0,wrong=0,blank=0;answers.forEach((a,i)=>{if(!a)blank++;else if(a===key[i])right++;else wrong++});$("graded").textContent=`Nilai: ${right}% • Benar: ${right} • Salah: ${wrong} • Kosong: ${blank}. Kunci yang Anda masukkan digunakan untuk penilaian ini.`};
+$("reviewBtn").onclick=()=>{let rows=answers.map((a,i)=>`${i+1}. ${a||"Kosong"}`).join("   |   ");alert(rows)};$("againBtn").onclick=()=>{if(confirm("Ulangi simulasi dan hapus jawaban sebelumnya?")){answers=Array(TOTAL).fill("");flags=Array(TOTAL).fill(false);current=0;seconds=5400;localStorage.removeItem("catpld_state");$("result").style.display="none";$("setup").style.display="block";$("resumeBtn").style.display="none";$("graded").textContent=""}};
+restore();updateCounts();clock();
+</script>
+</body></html>
